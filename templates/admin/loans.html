@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Manage Loans – BuyisaTech{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-4"><i class="bi bi-file-earmark-text text-primary me-2"></i>Loan Applications</h2>
+
+<!-- Filter -->
+<div class="mb-3">
+  <div class="btn-group flex-wrap" role="group">
+    <a href="{{ url_for('admin.loans') }}" class="btn btn-sm {{ 'btn-primary' if not status_filter else 'btn-outline-primary' }}">All</a>
+    {% for key, label in statuses.items() %}
+    <a href="{{ url_for('admin.loans', status=key) }}"
+       class="btn btn-sm {{ 'btn-primary' if status_filter == key else 'btn-outline-secondary' }}">
+      {{ label }}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    {% if loans %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Customer</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Rate</th>
+            <th>Term</th>
+            <th>Paid</th>
+            <th>Status</th>
+            <th>Applied</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for loan in loans %}
+          <tr>
+            <td class="text-muted small">#{{ loan.id }}</td>
+            <td>
+              <a href="{{ url_for('admin.user_detail', user_id=loan.borrower.id) }}" class="text-decoration-none">
+                {{ loan.borrower.full_name }}
+              </a>
+            </td>
+            <td>{{ loan.loan_type_label }}</td>
+            <td>₦{{ "{:,.2f}".format(loan.amount) }}</td>
+            <td>{{ loan.interest_rate }}%</td>
+            <td>{{ loan.term_months }} mo</td>
+            <td>₦{{ "{:,.2f}".format(loan.amount_paid) }}</td>
+            <td><span class="badge bg-{{ loan.status_badge }}">{{ loan.status | title }}</span></td>
+            <td class="text-muted small">{{ loan.created_at.strftime('%d %b %Y') }}</td>
+            <td><a href="{{ url_for('admin.loan_detail', loan_id=loan.id) }}" class="btn btn-sm btn-outline-primary">Review</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+      No loan applications found.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

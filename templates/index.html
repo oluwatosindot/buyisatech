@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}BuyisaTech – Loan Management System{% endblock %}
+{% block content %}
+<div class="row align-items-center min-vh-75 py-5">
+  <div class="col-lg-6 mb-4 mb-lg-0">
+    <h1 class="display-4 fw-bold text-primary">Fast &amp; Flexible Loans</h1>
+    <p class="lead text-muted mb-4">
+      BuyisaTech Loan Management System helps customers apply for loans online,
+      track repayments, and manage their financial journey — all in one place.
+    </p>
+    <div class="d-flex gap-3">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4">
+        <i class="bi bi-person-plus me-1"></i> Get Started
+      </a>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg px-4">
+        Login
+      </a>
+    </div>
+  </div>
+  <div class="col-lg-6 text-center">
+    <div class="row g-3">
+      {% set features = [
+        ("bi-lightning-charge-fill", "primary",   "Fast Approval",    "Apply online and get a decision within 24 hours."),
+        ("bi-shield-lock-fill",       "success",   "Secure & Trusted", "Your data is protected with industry-standard security."),
+        ("bi-graph-up-arrow",         "warning",   "Flexible Terms",   "Choose repayment terms from 1 to 360 months."),
+        ("bi-headset",                "info",      "24/7 Support",     "Our support team is always here to help you."),
+      ] %}
+      {% for icon, color, title, desc in features %}
+      <div class="col-6">
+        <div class="card border-0 shadow-sm h-100 p-3 text-start">
+          <i class="bi {{ icon }} text-{{ color }} fs-2 mb-2"></i>
+          <h6 class="fw-bold mb-1">{{ title }}</h6>
+          <p class="text-muted small mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<section class="mt-5 pt-3 border-top">
+  <h2 class="text-center fw-bold mb-4">Our Loan Products</h2>
+  <div class="row g-4 justify-content-center">
+    {% set products = [
+      ("Personal Loan",  "bi-person",        12, "For personal expenses, emergencies, or major purchases."),
+      ("Business Loan",  "bi-briefcase",     10, "Grow your business with flexible financing options."),
+      ("Mortgage Loan",  "bi-house-door",     8, "Achieve your dream of home ownership."),
+      ("Auto Loan",      "bi-car-front",      9, "Drive away in your dream car with easy financing."),
+      ("Student Loan",   "bi-mortarboard",    7, "Invest in your future with affordable education loans."),
+    ] %}
+    {% for name, icon, rate, desc in products %}
+    <div class="col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center p-4">
+          <i class="bi {{ icon }} fs-1 text-primary mb-3"></i>
+          <h5 class="fw-bold">{{ name }}</h5>
+          <p class="text-muted small">{{ desc }}</p>
+          <span class="badge bg-primary-subtle text-primary fs-6">From {{ rate }}% p.a.</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
