@@ -44,7 +44,7 @@
           </div>
           {% if loan.approved_at %}
           <div class="col-6">
-            <div class="text-muted small">{{ 'Approved' if loan.status != 'rejected' else 'Reviewed' }} On</div>
+            <div class="text-muted small">Reviewed On</div>
             <div>{{ loan.approved_at.strftime('%d %B %Y') }}</div>
           </div>
           {% endif %}

@@ -298,6 +298,13 @@ def login():
         if user and user.check_password(password):
             login_user(user)
             next_page = request.args.get("next")
+            # Validate the redirect target is a safe relative URL (no scheme/netloc)
+            # to prevent open-redirect attacks.
+            if next_page:
+                from urllib.parse import urlparse
+                parsed = urlparse(next_page)
+                if parsed.scheme or parsed.netloc:
+                    next_page = None
             flash(f"Welcome back, {user.first_name}!", "success")
             if user.is_admin:
                 return redirect(next_page or url_for("admin.dashboard"))
@@ -588,4 +595,4 @@ def _register_error_handlers(app):
 if __name__ == "__main__":
     application = create_app()
     _register_error_handlers(application)
-    application.run(debug=True)
+    application.run(debug=False)
