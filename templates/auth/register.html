@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Register – BuyisaTech{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="card shadow border-0">
+      <div class="card-body p-4">
+        <h3 class="card-title fw-bold text-center mb-4">
+          <i class="bi bi-person-plus-fill text-primary"></i> Create Account
+        </h3>
+        <form method="POST" action="{{ url_for('auth.register') }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="first_name">First Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="first_name" name="first_name"
+                     value="{{ form.get('first_name', '') }}" required placeholder="John">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="last_name">Last Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="last_name" name="last_name"
+                     value="{{ form.get('last_name', '') }}" required placeholder="Doe">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="username">Username <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="username" name="username"
+                     value="{{ form.get('username', '') }}" required placeholder="johndoe">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="email">Email Address <span class="text-danger">*</span></label>
+              <input type="email" class="form-control" id="email" name="email"
+                     value="{{ form.get('email', '') }}" required placeholder="john@example.com">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="phone">Phone Number</label>
+              <input type="tel" class="form-control" id="phone" name="phone"
+                     value="{{ form.get('phone', '') }}" placeholder="+234 800 000 0000">
+            </div>
+            <div class="col-md-6">
+              <!-- spacer -->
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="password">Password <span class="text-danger">*</span></label>
+              <input type="password" class="form-control" id="password" name="password"
+                     required minlength="6" placeholder="Min. 6 characters">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="confirm_password">Confirm Password <span class="text-danger">*</span></label>
+              <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                     required placeholder="Repeat password">
+            </div>
+          </div>
+          <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="bi bi-person-check me-1"></i> Register
+            </button>
+          </div>
+        </form>
+        <p class="text-center mt-3 mb-0 small text-muted">
+          Already have an account? <a href="{{ url_for('auth.login') }}">Log in here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

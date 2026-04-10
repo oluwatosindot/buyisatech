@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Apply for a Loan – BuyisaTech{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <h2 class="fw-bold mb-4"><i class="bi bi-plus-circle-fill text-primary me-2"></i>Apply for a Loan</h2>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('customer.apply_loan') }}" id="loanForm">
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="loan_type">Loan Type <span class="text-danger">*</span></label>
+            <select class="form-select" id="loan_type" name="loan_type" required onchange="updateRate()">
+              <option value="" disabled {{ 'selected' if not form.get('loan_type') }}>-- Select a loan type --</option>
+              {% for key, info in loan_types.items() %}
+              <option value="{{ key }}" data-rate="{{ info.rate }}"
+                {{ 'selected' if form.get('loan_type') == key }}>
+                {{ info.label }} ({{ info.rate }}% p.a.)
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="amount">Loan Amount (₦) <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="amount" name="amount" step="0.01" min="1000"
+                     value="{{ form.get('amount', '') }}" required placeholder="e.g. 500000"
+                     oninput="calculatePreview()">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="term_months">Loan Term (months) <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="term_months" name="term_months" min="1" max="360"
+                     value="{{ form.get('term_months', '') }}" required placeholder="e.g. 12"
+                     oninput="calculatePreview()">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="purpose">Purpose / Description</label>
+            <textarea class="form-control" id="purpose" name="purpose" rows="3"
+                      placeholder="Briefly describe why you need this loan...">{{ form.get('purpose', '') }}</textarea>
+          </div>
+
+          <!-- Live preview -->
+          <div class="card bg-light border-0 mb-4" id="previewCard" style="display:none;">
+            <div class="card-body">
+              <h6 class="fw-bold mb-3"><i class="bi bi-calculator me-1"></i> Loan Preview</h6>
+              <div class="row g-2 text-center">
+                <div class="col-6 col-sm-3">
+                  <div class="fw-bold text-primary" id="previewRate">—</div>
+                  <div class="text-muted small">Interest Rate</div>
+                </div>
+                <div class="col-6 col-sm-3">
+                  <div class="fw-bold text-success" id="previewMonthly">—</div>
+                  <div class="text-muted small">Monthly Payment</div>
+                </div>
+                <div class="col-6 col-sm-3">
+                  <div class="fw-bold text-warning" id="previewInterest">—</div>
+                  <div class="text-muted small">Total Interest</div>
+                </div>
+                <div class="col-6 col-sm-3">
+                  <div class="fw-bold" id="previewTotal">—</div>
+                  <div class="text-muted small">Total Repayable</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="bi bi-send me-1"></i> Submit Application
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  function getRate() {
+    const sel = document.getElementById('loan_type');
+    const opt = sel.options[sel.selectedIndex];
+    return opt && opt.dataset.rate ? parseFloat(opt.dataset.rate) : null;
+  }
+  function updateRate() { calculatePreview(); }
+  function calculatePreview() {
+    const r = getRate();
+    const p = parseFloat(document.getElementById('amount').value);
+    const n = parseInt(document.getElementById('term_months').value);
+    const card = document.getElementById('previewCard');
+    if (!r || !p || !n || p <= 0 || n <= 0) { card.style.display = 'none'; return; }
+    const mr = r / 100 / 12;
+    const monthly = mr === 0 ? p / n : p * mr * Math.pow(1 + mr, n) / (Math.pow(1 + mr, n) - 1);
+    const total = monthly * n;
+    const interest = total - p;
+    const fmt = v => '₦' + v.toLocaleString('en-NG', {minimumFractionDigits:2, maximumFractionDigits:2});
+    document.getElementById('previewRate').textContent = r + '% p.a.';
+    document.getElementById('previewMonthly').textContent = fmt(monthly);
+    document.getElementById('previewInterest').textContent = fmt(interest);
+    document.getElementById('previewTotal').textContent = fmt(total);
+    card.style.display = '';
+  }
+</script>
+{% endblock %}

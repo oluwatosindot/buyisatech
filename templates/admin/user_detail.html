@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Customer: {{ user.full_name }} – Admin{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <a href="{{ url_for('admin.users') }}" class="btn btn-sm btn-outline-secondary me-3">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <h2 class="fw-bold mb-0"><i class="bi bi-person-circle text-primary me-2"></i>{{ user.full_name }}</h2>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold"><i class="bi bi-person me-1"></i> Profile</div>
+      <div class="card-body">
+        <div class="mb-2"><span class="text-muted small d-block">Username</span>{{ user.username }}</div>
+        <div class="mb-2"><span class="text-muted small d-block">Email</span>{{ user.email }}</div>
+        <div class="mb-2"><span class="text-muted small d-block">Phone</span>{{ user.phone or '—' }}</div>
+        <div class="mb-2"><span class="text-muted small d-block">Member Since</span>{{ user.created_at.strftime('%d %B %Y') }}</div>
+        <div class="mb-2"><span class="text-muted small d-block">Total Loans</span>{{ loans | length }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold"><i class="bi bi-list-ul me-1"></i> Loan Applications</div>
+      <div class="card-body p-0">
+        {% if loans %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>#</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for loan in loans %}
+              <tr>
+                <td class="text-muted small">#{{ loan.id }}</td>
+                <td>{{ loan.loan_type_label }}</td>
+                <td>₦{{ "{:,.2f}".format(loan.amount) }}</td>
+                <td><span class="badge bg-{{ loan.status_badge }}">{{ loan.status | title }}</span></td>
+                <td class="text-muted small">{{ loan.created_at.strftime('%d %b %Y') }}</td>
+                <td><a href="{{ url_for('admin.loan_detail', loan_id=loan.id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">No loan applications from this customer.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

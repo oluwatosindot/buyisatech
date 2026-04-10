@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – BuyisaTech{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-4"><i class="bi bi-speedometer2 text-primary me-2"></i>Admin Dashboard</h2>
+
+<!-- Summary cards -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm text-center p-3 h-100">
+      <i class="bi bi-people fs-1 text-primary mb-2"></i>
+      <div class="fs-3 fw-bold">{{ total_users }}</div>
+      <div class="text-muted small">Total Customers</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm text-center p-3 h-100">
+      <i class="bi bi-file-earmark-text fs-1 text-secondary mb-2"></i>
+      <div class="fs-3 fw-bold">{{ total_loans }}</div>
+      <div class="text-muted small">Total Loan Applications</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm text-center p-3 h-100">
+      <i class="bi bi-hourglass-split fs-1 text-warning mb-2"></i>
+      <div class="fs-3 fw-bold">{{ pending_loans }}</div>
+      <div class="text-muted small">Pending Review</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm text-center p-3 h-100">
+      <i class="bi bi-activity fs-1 text-success mb-2"></i>
+      <div class="fs-3 fw-bold">{{ active_loans }}</div>
+      <div class="text-muted small">Active Loans</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-6">
+    <div class="card border-0 shadow-sm text-center p-3 h-100">
+      <i class="bi bi-cash-stack fs-1 text-info mb-2"></i>
+      <div class="fs-3 fw-bold">₦{{ "{:,.0f}".format(total_disbursed) }}</div>
+      <div class="text-muted small">Total Disbursed</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-6">
+    <div class="card border-0 shadow-sm text-center p-3 h-100">
+      <i class="bi bi-wallet2 fs-1 text-success mb-2"></i>
+      <div class="fs-3 fw-bold">₦{{ "{:,.0f}".format(total_collected) }}</div>
+      <div class="text-muted small">Total Collected</div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent applications -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-semibold"><i class="bi bi-clock-history me-1"></i> Recent Applications</span>
+    <a href="{{ url_for('admin.loans') }}" class="btn btn-outline-primary btn-sm">View All</a>
+  </div>
+  <div class="card-body p-0">
+    {% if recent_loans %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Customer</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Applied</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for loan in recent_loans %}
+          <tr>
+            <td class="text-muted small">#{{ loan.id }}</td>
+            <td>
+              <a href="{{ url_for('admin.user_detail', user_id=loan.borrower.id) }}" class="text-decoration-none">
+                {{ loan.borrower.full_name }}
+              </a>
+            </td>
+            <td>{{ loan.loan_type_label }}</td>
+            <td>₦{{ "{:,.2f}".format(loan.amount) }}</td>
+            <td><span class="badge bg-{{ loan.status_badge }}">{{ loan.status | title }}</span></td>
+            <td class="text-muted small">{{ loan.created_at.strftime('%d %b %Y') }}</td>
+            <td><a href="{{ url_for('admin.loan_detail', loan_id=loan.id) }}" class="btn btn-sm btn-outline-primary">Review</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-4 text-muted">No loan applications yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

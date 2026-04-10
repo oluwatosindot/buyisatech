@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Loan #{{ loan.id }} – BuyisaTech{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <a href="{{ url_for('customer.loans') }}" class="btn btn-sm btn-outline-secondary me-3">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <h2 class="fw-bold mb-0">Loan #{{ loan.id }} – {{ loan.loan_type_label }}</h2>
+  <span class="badge bg-{{ loan.status_badge }} ms-3 fs-6">{{ loan.status | title }}</span>
+</div>
+
+<div class="row g-4">
+  <!-- Loan details -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold"><i class="bi bi-info-circle me-1"></i> Loan Details</div>
+      <div class="card-body">
+        <div class="row g-3">
+          {% set details = [
+            ("Principal", "₦{:,.2f}".format(loan.amount)),
+            ("Interest Rate", "{}% p.a.".format(loan.interest_rate)),
+            ("Term", "{} months".format(loan.term_months)),
+            ("Monthly Payment", "₦{:,.2f}".format(loan.monthly_payment)),
+            ("Total Interest", "₦{:,.2f}".format(loan.total_interest)),
+            ("Total Repayable", "₦{:,.2f}".format(loan.total_amount)),
+            ("Amount Paid", "₦{:,.2f}".format(loan.amount_paid)),
+            ("Remaining Balance", "₦{:,.2f}".format(loan.remaining_balance)),
+          ] %}
+          {% for label, value in details %}
+          <div class="col-6">
+            <div class="text-muted small">{{ label }}</div>
+            <div class="fw-semibold">{{ value }}</div>
+          </div>
+          {% endfor %}
+          {% if loan.purpose %}
+          <div class="col-12">
+            <div class="text-muted small">Purpose</div>
+            <div>{{ loan.purpose }}</div>
+          </div>
+          {% endif %}
+          <div class="col-6">
+            <div class="text-muted small">Applied On</div>
+            <div>{{ loan.created_at.strftime('%d %B %Y') }}</div>
+          </div>
+          {% if loan.approved_at %}
+          <div class="col-6">
+            <div class="text-muted small">Reviewed On</div>
+            <div>{{ loan.approved_at.strftime('%d %B %Y') }}</div>
+          </div>
+          {% endif %}
+          {% if loan.rejection_reason %}
+          <div class="col-12">
+            <div class="text-muted small">Rejection Reason</div>
+            <div class="text-danger">{{ loan.rejection_reason }}</div>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if loan.status == 'active' %}
+        <div class="mt-4">
+          <div class="d-flex justify-content-between small mb-1">
+            <span>Repayment Progress</span>
+            <span>{{ loan.progress_pct }}%</span>
+          </div>
+          <div class="progress" style="height:12px;">
+            <div class="progress-bar bg-{{ 'danger' if loan.is_overdue else 'success' }}"
+                 style="width:{{ loan.progress_pct }}%"></div>
+          </div>
+          {% if loan.is_overdue %}
+          <div class="mt-2 text-danger small"><i class="bi bi-exclamation-triangle me-1"></i>This loan has overdue payments.</div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Make payment -->
+    {% if loan.status == 'active' %}
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold"><i class="bi bi-cash me-1"></i> Make a Payment</div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('customer.make_payment', loan_id=loan.id) }}">
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label class="form-label fw-semibold" for="payAmount">Amount (₦)</label>
+              <input type="number" class="form-control" id="payAmount" name="amount"
+                     step="0.01" min="1" max="{{ loan.remaining_balance }}"
+                     value="{{ loan.monthly_payment }}" required>
+            </div>
+            <div class="col-md-5 d-flex align-items-end">
+              <button type="submit" class="btn btn-success w-100">
+                <i class="bi bi-check-circle me-1"></i> Pay Now
+              </button>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="payNotes">Notes (optional)</label>
+              <input type="text" class="form-control" id="payNotes" name="notes" placeholder="e.g. Bank transfer ref">
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Payment history -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold"><i class="bi bi-clock-history me-1"></i> Payment History</div>
+      <div class="card-body p-0">
+        {% if payments %}
+        <ul class="list-group list-group-flush">
+          {% for p in payments %}
+          <li class="list-group-item d-flex justify-content-between align-items-start">
+            <div>
+              <div class="fw-semibold text-success">₦{{ "{:,.2f}".format(p.amount) }}</div>
+              <small class="text-muted">{{ p.payment_date.strftime('%d %b %Y, %H:%M') }}</small>
+              {% if p.notes %}<br><small class="text-muted fst-italic">{{ p.notes }}</small>{% endif %}
+            </div>
+            <span class="badge bg-success-subtle text-success">#{{ loop.revindex }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+          <i class="bi bi-clock-history fs-2 d-block mb-2"></i>
+          No payments yet.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
